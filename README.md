@@ -33,7 +33,9 @@ PIPA_POLLY=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-po
 
 Драйвер UFS включает WriteBooster на Pad 6, когда дескриптор устройства подтверждает поддержку функции и выделение общего буфера. Драйвер сохраняет флаг при изменении частоты контроллера и использует имеющийся механизм сброса буфера в Hibern8.
 
-Текущий Binder уже содержит все команды ioctl из [Android 13 на Linux 5.10](https://android.googlesource.com/kernel/common/+/a06fcf7c2c720f89d006f2679adec058833bc4db/drivers/android/) и дополнительно поддерживает `BINDER_GET_EXTENDED_ERROR`. Код Binder сохранён.
+Сборка `4.19.325-cip137-rt140-st21-perf-g30d5c79dbb59` прошла разовую загрузку на HyperOS `OS2.0.16.0.UMZMIXM`. Загружены все десять модулей, Android увидел четыре камеры, а SELinux остался в режиме Enforcing. При повторной проверке Wi-Fi подключился автоматически, USB-зарядка была активна. Флаги `wb_enable` и `wb_flush_during_h8` показали `true`. Флаг `wb_enable` остался включён после записи 64 МиБ и паузы. После перезагрузки планшет вернулся на установленное ядро CIP 137, хеш записанного образа `boot_a` совпал.
+
+Текущий Binder уже содержит все 11 реализованных обработчиков ioctl из [Android 13 на Linux 5.10](https://android.googlesource.com/kernel/common/+/a06fcf7c2c720f89d006f2679adec058833bc4db/drivers/android/) и дополнительно поддерживает `BINDER_GET_EXTENDED_ERROR`. Код Binder сохранён.
 
 ## Ветки
 
