@@ -44,6 +44,7 @@
 #include <linux/bitfield.h>
 #include <linux/blkdev.h>
 #include <linux/suspend.h>
+#include <asm/unaligned.h>
 #include "ufshcd.h"
 #include "ufs_quirks.h"
 #include "unipro.h"
@@ -1814,10 +1815,12 @@ static int ufshcd_devfreq_scale(struct ufs_hba *hba, bool scale_up)
 				hba->clk_gating.delay_ms_pwr_save;
 	}
 
-	/* Enable Write Booster if we have scaled up else disable it */
-	up_write(&hba->lock);
-	ufshcd_wb_ctrl(hba, scale_up);
-	down_write(&hba->lock);
+	/* Keep the provisioned Pad 6 buffer enabled across gear changes. */
+	if (!IS_ENABLED(CONFIG_SCSI_UFS_PIPA_WRITEBOOSTER)) {
+		up_write(&hba->lock);
+		ufshcd_wb_ctrl(hba, scale_up);
+		down_write(&hba->lock);
+	}
 	goto clk_scaling_unprepare;
 
 scale_up_gear:
@@ -8540,15 +8543,8 @@ static int ufs_get_device_desc(struct ufs_hba *hba,
 {
 	int err;
 	size_t buff_len;
-#ifdef CONFIG_MACH_XIAOMI_SM8250
 	u8 model_index;
-#else
-	u8 model_index, lun;
-#endif
 	u8 *desc_buf;
-#ifndef CONFIG_MACH_XIAOMI_SM8250
-	u32 d_lu_wb_buf_alloc;
-#endif
 
 	buff_len = max_t(size_t, hba->desc_size.dev_desc,
 			 QUERY_DESC_MAX_SIZE + 1);
@@ -8575,51 +8571,24 @@ static int ufs_get_device_desc(struct ufs_hba *hba,
 
 	model_index = desc_buf[DEVICE_DESC_PARAM_PRDCT_NAME];
 
+	if (IS_ENABLED(CONFIG_SCSI_UFS_PIPA_WRITEBOOSTER) &&
+	    dev_desc->wspecversion >= 0x310 &&
+	    hba->desc_size.dev_desc >= DEVICE_DESC_PARAM_WB_SHARED_ALLOC_UNITS +
+				     sizeof(__be32) &&
+	    desc_buf[QUERY_DESC_LENGTH_OFFSET] >=
+		    DEVICE_DESC_PARAM_WB_SHARED_ALLOC_UNITS + sizeof(__be32)) {
+		u32 features = get_unaligned_be32(
+			desc_buf + DEVICE_DESC_PARAM_EXT_UFS_FEATURE_SUP);
 
-	/* Enable WB only for UFS-3.1 or UFS-2.2 OR if desc len >= 0x59 */
-	/*
-	if ((dev_desc->wspecversion >= 0x310) ||
-	    (dev_desc->wspecversion == 0x220) ||
-	    (dev_desc->wmanufacturerid == UFS_VENDOR_TOSHIBA &&
-	     dev_desc->wspecversion >= 0x300 &&
-	     hba->desc_size.dev_desc >= 0x59)) {
-		hba->dev_info.d_ext_ufs_feature_sup =
-			desc_buf[DEVICE_DESC_PARAM_EXT_UFS_FEATURE_SUP]
-								<< 24 |
-			desc_buf[DEVICE_DESC_PARAM_EXT_UFS_FEATURE_SUP + 1]
-								<< 16 |
-			desc_buf[DEVICE_DESC_PARAM_EXT_UFS_FEATURE_SUP + 2]
-								<< 8 |
-			desc_buf[DEVICE_DESC_PARAM_EXT_UFS_FEATURE_SUP + 3];
-		hba->dev_info.b_wb_buffer_type =
-			desc_buf[DEVICE_DESC_PARAM_WB_TYPE];
-
-		if (hba->dev_info.b_wb_buffer_type)
-			goto skip_unit_desc;
-
-		hba->dev_info.wb_config_lun = false;
-		for (lun = 0; lun < UFS_UPIU_MAX_GENERAL_LUN; lun++) {
-			d_lu_wb_buf_alloc = 0;
-			err = ufshcd_read_unit_desc_param(hba,
-					lun,
-					UNIT_DESC_PARAM_WB_BUF_ALLOC_UNITS,
-					(u8 *)&d_lu_wb_buf_alloc,
-					sizeof(d_lu_wb_buf_alloc));
-
-			if (err)
-				break;
-
-			if (d_lu_wb_buf_alloc) {
-				hba->dev_info.wb_config_lun = true;
-				break;
-			}
+		if ((features & UFS_DEV_WRITE_BOOSTER_SUP) &&
+		    desc_buf[DEVICE_DESC_PARAM_WB_TYPE] == UFS_WB_BUF_MODE_SHARED &&
+		    get_unaligned_be32(desc_buf +
+				       DEVICE_DESC_PARAM_WB_SHARED_ALLOC_UNITS)) {
+			hba->dev_info.d_ext_ufs_feature_sup = features;
+			hba->dev_info.b_wb_buffer_type = UFS_WB_BUF_MODE_SHARED;
 		}
 	}
-	*/
 
-#ifndef CONFIG_MACH_XIAOMI_SM8250
-skip_unit_desc:
-#endif
 	/* Zero-pad entire buffer for string termination. */
 	memset(desc_buf, 0, buff_len);
 

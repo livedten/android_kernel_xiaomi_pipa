@@ -101,6 +101,14 @@ config SCSI_UFS_QCOM
 	  Select this if you have UFS controller on QCOM chipset.
 	  If unsure, say N.
 
+config SCSI_UFS_PIPA_WRITEBOOSTER
+	bool "Enable shared UFS WriteBooster on Xiaomi Pad 6"
+	depends on SCSI_UFS_QCOM && MACH_XIAOMI_PIPA
+	help
+	  Enable WriteBooster on Xiaomi Pad 6 storage that reports a
+	  provisioned shared buffer. Keep it enabled across clock changes
+	  and use the UFS driver's existing buffer flush policy.
+
 config SCSI_UFS_TEST
 	tristate "Universal Flash Storage host controller driver unit-tests"
 	depends on SCSI_UFSHCD && IOSCHED_TEST

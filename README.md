@@ -19,6 +19,19 @@
 
 В сборке применены правки конфигурации и совместимости для ARM64 Clang 18. Отладочная трассировка Adreno CoreSight отключена. Полный PREEMPT_RT выключен. В проверенной установке менялся только `boot_a`. Использовались штатные `vendor_boot`, `dtbo` и системные разделы HyperOS.
 
+## ThinLTO и WriteBooster
+
+Конфигурация Pad 6 в ветке `pipa-cip137-opt` включает LLVM ThinLTO при сборке Clang 18. Polly включается отдельно и выполняется в LLVM-бэкенде при линковке ядра и модулей. Для каждой сборки используйте отдельный выходной каталог.
+
+```bash
+bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-opt"
+PIPA_POLLY=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-polly"
+```
+
+Драйвер UFS включает WriteBooster на Pad 6, когда дескриптор устройства подтверждает поддержку функции и выделение общего буфера. Драйвер сохраняет флаг при изменении частоты контроллера и использует имеющийся механизм сброса буфера в Hibern8.
+
+Текущий Binder уже содержит все команды ioctl из [Android 13 на Linux 5.10](https://android.googlesource.com/kernel/common/+/a06fcf7c2c720f89d006f2679adec058833bc4db/drivers/android/) и дополнительно поддерживает `BINDER_GET_EXTENDED_ERROR`. Код Binder сохранён.
+
 ## Ветки
 
 - [CIP 136 / st20](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/pipa-hyperos2-4.19.325) — основная ветка и версия, проверенная после постоянной установки.

@@ -19,6 +19,9 @@ fi
 cd "$source_dir"
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
+if [[ "${PIPA_POLLY:-0}" == 1 ]]; then
+    make_args+=(PIPA_POLLY=1 LOCALVERSION=-polly)
+fi
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
 scripts/config --file "$output_dir/.config" \
@@ -31,6 +34,9 @@ grep -Fx 'CONFIG_QCA_CLD_WLAN=m' "$output_dir/.config"
 grep -Fx 'CONFIG_QCA_CLD_WLAN_PROFILE="qca6390"' "$output_dir/.config"
 grep -Fx 'CONFIG_EXFAT_FS=m' "$output_dir/.config"
 grep -Fx 'CONFIG_MODVERSIONS=y' "$output_dir/.config"
+grep -Fx 'CONFIG_LTO_CLANG=y' "$output_dir/.config"
+grep -Fx 'CONFIG_THINLTO=y' "$output_dir/.config"
+grep -Fx 'CONFIG_SCSI_UFS_PIPA_WRITEBOOSTER=y' "$output_dir/.config"
 if grep -Eq '^CONFIG_KSU=[ym]$' "$output_dir/.config"; then
     printf 'The build configuration unexpectedly enabled KernelSU.\n' >&2
     exit 1

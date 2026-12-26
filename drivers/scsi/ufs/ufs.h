@@ -211,6 +211,8 @@ enum device_desc_param {
 	DEVICE_DESC_PARAM_WB_SHARED_ALLOC_UNITS = 0x55,
 };
 
+#define UFS_WB_BUF_MODE_SHARED	0x01
+
 /* Interconnect descriptor parameters offsets in bytes*/
 enum interconnect_desc_param {
 	INTERCONNECT_DESC_PARAM_LEN		= 0x0,

@@ -896,6 +896,11 @@ LD_FLAGS_LTO_CLANG := -mllvm -import-instr-limit=5
 KBUILD_LDFLAGS += $(LD_FLAGS_LTO_CLANG)
 KBUILD_LDFLAGS_MODULE += $(LD_FLAGS_LTO_CLANG)
 
+# Run Polly in the LLVM backend while it still has access to the IR.
+ifeq ($(CONFIG_THINLTO)$(PIPA_POLLY),y1)
+export LDFLAGS_POLLY := -mllvm -polly
+endif
+
 KBUILD_LDFLAGS_MODULE += -T scripts/module-lto.lds
 
 # allow disabling only clang LTO where needed
