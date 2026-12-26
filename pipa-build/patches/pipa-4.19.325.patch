@@ -1,5 +1,5 @@
 diff --git a/arch/arm64/configs/vendor/pipa_stock_defconfig b/arch/arm64/configs/vendor/pipa_stock_defconfig
-index 39146c9b93b41cdabdf8977a0971b97b7cd68058..9b578e3251da12a9bc539d421db163c981c29c09 100644
+index 39146c9b93b41cdabdf8977a0971b97b7cd68058..5bcb04fc64f7d6b622d1d795da02b5889b59d918 100644
 --- a/arch/arm64/configs/vendor/pipa_stock_defconfig
 +++ b/arch/arm64/configs/vendor/pipa_stock_defconfig
 @@ -284,6 +284,9 @@ CONFIG_ARCH_PROC_KCORE_TEXT=y
@@ -21,12 +21,13 @@ index 39146c9b93b41cdabdf8977a0971b97b7cd68058..9b578e3251da12a9bc539d421db163c9
  # CONFIG_USB_PD_POLICY_MUNCH is not set
  CONFIG_USB_PD_POLICY_DAGU=y
  CONFIG_QPNP_USB_PDPHY=y
-@@ -6483,3 +6486,5 @@ CONFIG_CORESIGHT_REMOTE_ETM=y
+@@ -6483,3 +6486,6 @@ CONFIG_CORESIGHT_REMOTE_ETM=y
  CONFIG_CORESIGHT_REMOTE_ETM_DEFAULT_ENABLE=0
  CONFIG_CORESIGHT_TGU=y
  # CONFIG_CORESIGHT_LINK_LATE_DISABLE is not set
 +# CONFIG_CORESIGHT_ADRENO is not set
 +CONFIG_MACH_XIAOMI_PIPA=y
++CONFIG_TECHPACK_CAMERA_XIAOMI_TABLET=y
 diff --git a/drivers/Kconfig b/drivers/Kconfig
 index 0683377cf69d26729c4e46e8233689a8cdc8d134..805863dcfb8307593a670cc26fa797e119b094c7 100644
 --- a/drivers/Kconfig
