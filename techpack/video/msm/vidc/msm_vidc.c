@@ -1447,7 +1447,7 @@ void *msm_vidc_open(int core_id, int session_type)
 		goto err_invalid_sid;
 	}
 
-	pr_info(VIDC_DBG_TAG "Opening video instance: %pK, %d\n",
+	pr_debug(VIDC_DBG_TAG "Opening video instance: %pK, %d\n",
 		"high", inst->sid, get_codec_name(inst->sid),
 		inst, session_type);
 	mutex_init(&inst->sync_lock);
