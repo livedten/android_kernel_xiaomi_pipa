@@ -21,12 +21,15 @@
 
 ## ThinLTO и WriteBooster
 
-Конфигурация Pad 6 в ветке `pipa-cip137-opt` включает LLVM ThinLTO при сборке Clang 18. Polly включается отдельно и выполняется в LLVM-бэкенде при линковке ядра и модулей. Для каждой сборки используйте отдельный выходной каталог.
+По умолчанию Clang 18 собирает ядро с WriteBooster. ThinLTO и Polly доступны как экспериментальные варианты. Polly выполняется в LLVM-бэкенде при линковке ядра и модулей. Используйте отдельный выходной каталог для каждого варианта.
 
 ```bash
-bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-opt"
+bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-wb"
+PIPA_THINLTO=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-thinlto"
 PIPA_POLLY=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-polly"
 ```
+
+Первая сборка с ThinLTO прошла компиляцию и проверку CRC модулей, но после разовой загрузки планшет не появился в ADB. Для повседневной сборки используется прежний режим Clang.
 
 Драйвер UFS включает WriteBooster на Pad 6, когда дескриптор устройства подтверждает поддержку функции и выделение общего буфера. Драйвер сохраняет флаг при изменении частоты контроллера и использует имеющийся механизм сброса буфера в Hibern8.
 
