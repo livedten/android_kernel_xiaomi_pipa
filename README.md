@@ -1,6 +1,10 @@
-# Linux 4.19.325 для Xiaomi Pad 6 (`pipa`)
+# Linux 4.19.325-cip137 для Xiaomi Pad 6 (`pipa`)
 
 Исходники и сборочные скрипты для Xiaomi Pad 6 с HyperOS `OS2.0.16.0.UMZMIXM`. База — ветка `17-hyperos4` проекта `utziacre/android_kernel_xiaomi_pipa`, коммит [`667ffa9c8f822b14373aaa3ea9da8544a9119058`](https://github.com/utziacre/android_kernel_xiaomi_pipa/commit/667ffa9c8f822b14373aaa3ea9da8544a9119058). Для сравнения использовалась официальная ветка Xiaomi [`pipa-t-oss`](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/tree/pipa-t-oss).
+
+## Обновление CIP
+
+В этой ветке к ядру для HyperOS 2 применена разница между официальными выпусками [v4.19.325-cip136](https://gitlab.com/cip-project/cip-kernel/linux-cip/-/tags/v4.19.325-cip136) и [v4.19.325-cip137](https://gitlab.com/cip-project/cip-kernel/linux-cip/-/tags/v4.19.325-cip137). База обновлена с `st20` до `st21`. Остались действующие настройки планировщика, драйвер камеры для планшета, профиль Wi-Fi QCA6390 и автозагрузка модулей.
 
 ## Сборка
 
@@ -13,7 +17,7 @@ sudo apt install git build-essential clang-18 llvm-18 lld-18 \
   libssl-dev libelf-dev rsync device-tree-compiler
 ```
 
-Запускайте сборку из корня ветки `pipa-hyperos2-4.19.325`:
+Запускайте сборку из корня ветки `pipa-hyperos2-cip137`:
 
 ```bash
 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-4.19.325"
