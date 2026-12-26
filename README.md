@@ -37,6 +37,16 @@ PIPA_POLLY=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-po
 
 Текущий Binder уже содержит все 11 реализованных обработчиков ioctl из [Android 13 на Linux 5.10](https://android.googlesource.com/kernel/common/+/a06fcf7c2c720f89d006f2679adec058833bc4db/drivers/android/) и дополнительно поддерживает `BINDER_GET_EXTENDED_ERROR`. Код Binder сохранён.
 
+## Multi-Gen LRU
+
+Отдельный профиль включает встроенный в дерево MGLRU при загрузке (`CONFIG_LRU_GEN=y`, `CONFIG_LRU_GEN_ENABLED=y`). Для сборки с WriteBooster и MGLRU используйте:
+
+```bash
+PIPA_MGLRU=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-mglru"
+```
+
+Сборка `4.19.325-cip137-rt140-st21-perf-mglru-gf3df6c2d83bc` прошла разовую загрузку на Pad 6. В `/sys/kernel/mm/lru_gen/enabled` получено `0x0003`, в `min_ttl_ms` — `0`. Загружены десять модулей. Подтверждены WriteBooster, подключение Wi-Fi, USB-зарядка и регистрация четырёх камер, звуковой карты и стилуса. SELinux остался в режиме Enforcing. Частоту перезапуска приложений при нехватке памяти в этом тесте не измеряли.
+
 ## Ветки
 
 - [CIP 136 / st20](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/pipa-hyperos2-4.19.325) — основная ветка и версия, проверенная после постоянной установки.
