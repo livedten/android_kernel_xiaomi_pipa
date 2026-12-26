@@ -28,8 +28,9 @@ config QCOM_KGSL_IOMMU
 	default y if QCOM_KGSL && (MSM_IOMMU || ARM_SMMU)
 
 config CORESIGHT_ADRENO
-	bool
-	default y if QCOM_KGSL=y && CORESIGHT=y
+	bool "Adreno CoreSight tracing"
+	depends on QCOM_KGSL=y && CORESIGHT=y
+	default y
 
 config QCOM_KGSL_USE_SHMEM
 	bool "Enable using shmem for memory allocations"

@@ -6,6 +6,7 @@
  *
  */
 
+#include <linux/export.h>
 #include <linux/cpumask.h>
 #include <linux/file.h>
 #include <linux/miscdevice.h>
@@ -559,6 +560,7 @@ struct dma_buf *ion_alloc_dmabuf(size_t len, unsigned int heap_id_mask,
 
 	return dmabuf;
 }
+EXPORT_SYMBOL_GPL(ion_alloc_dmabuf);
 
 static int ion_alloc_fd(struct ion_allocation_data *a, __u32 __user *user_fd)
 {

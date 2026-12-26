@@ -110,7 +110,12 @@ int android_rvh_probe_register(struct tracepoint *tp, void *probe, void *data);
 
 #else /* !CONFIG_TRACEPOINTS || !CONFIG_ANDROID_VENDOR_HOOKS */
 /* suppress trace hooks */
-#define DECLARE_HOOK DECLARE_EVENT_NOP
+#define DECLARE_HOOK(name, proto, args)			\
+	static inline void trace_##name(proto) { }		\
+	static inline bool trace_##name##_enabled(void)		\
+	{							\
+		return false;					\
+	}
 #define DECLARE_RESTRICTED_HOOK(name, proto, args, cond)		\
-	DECLARE_EVENT_NOP(name, PARAMS(proto), PARAMS(args))
+	DECLARE_HOOK(name, PARAMS(proto), PARAMS(args))
 #endif
