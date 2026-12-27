@@ -65,7 +65,7 @@ static void __irq_work_queue_local(struct irq_work *work, struct llist_head *lis
 	empty = llist_add(&work->llnode, list);
 
 	if (empty &&
-	    ((!atomic_read(&work->flags) & IRQ_WORK_LAZY) ||
+	    (!(atomic_read(&work->flags) & IRQ_WORK_LAZY) ||
 	     tick_nohz_tick_stopped()))
 		arch_irq_work_raise();
 }

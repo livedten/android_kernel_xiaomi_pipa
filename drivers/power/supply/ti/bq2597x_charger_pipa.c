@@ -1472,18 +1472,22 @@ static int bq2597x_detect_device(struct bq2597x *bq)
 	return ret;
 }
 
+static const int bq2597x_standalone_role = BQ25970_STDALONE;
+static const int bq2597x_master_role = BQ25970_ROLE_MASTER;
+static const int bq2597x_slave_role = BQ25970_ROLE_SLAVE;
+
 static struct of_device_id bq2597x_charger_match_table[] = {
 	{
 		.compatible = "ti,bq2597x-standalone",
-		.data = (void *)BQ25970_STDALONE,
+		.data = &bq2597x_standalone_role,
 	},
 	{
 		.compatible = "ti,bq2597x-master",
-		.data = (void *)BQ25970_ROLE_MASTER,
+		.data = &bq2597x_master_role,
 	},
 	{
 		.compatible = "ti,bq2597x-slave",
-		.data = (void *)BQ25970_ROLE_SLAVE,
+		.data = &bq2597x_slave_role,
 	},
 	{},
 };
@@ -1492,6 +1496,7 @@ static struct of_device_id bq2597x_charger_match_table[] = {
 static int bq2597x_get_dev_role(struct i2c_client *client)
 {
 	const struct of_device_id *of_id;
+	const int *role;
 
 	of_id = of_match_device(of_match_ptr(bq2597x_charger_match_table), &client->dev);
 	if (of_id == NULL) {
@@ -1499,10 +1504,11 @@ static int bq2597x_get_dev_role(struct i2c_client *client)
 		return -EINVAL;
 	}
 
+	role = of_id->data;
 	dev_info(&client->dev, "%s: matched to %s, dev_role: %d.\n",
-			__func__, of_id->compatible, (int)of_id->data);
+			__func__, of_id->compatible, *role);
 
-	return (int)of_id->data;
+	return *role;
 }
 
 static int bq2597x_parse_dt(struct bq2597x *bq, struct device *dev)
