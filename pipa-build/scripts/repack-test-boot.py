@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 import argparse
 import gzip
+import os
 from pathlib import Path
 import stat
 import struct
@@ -130,7 +131,9 @@ def main():
     parser.add_argument("stock_boot", type=Path)
     parser.add_argument("build_dir", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--strip", default="llvm-strip-18", help="path to llvm-strip")
+    llvm_bin = os.environ.get("LLVM_BIN")
+    strip_tool = str(Path(llvm_bin) / "llvm-strip") if llvm_bin else "llvm-strip-21"
+    parser.add_argument("--strip", default=strip_tool, help="path to llvm-strip")
     args = parser.parse_args()
 
     additions = module_files(args.build_dir, args.strip)
