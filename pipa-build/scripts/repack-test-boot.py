@@ -103,7 +103,19 @@ def repack(stock, kernel, additions):
     ramdisk_end = start + old_ramdisk_size
     if ramdisk_end > len(stock):
         raise ValueError("Truncated boot image")
-    raw = gzip.decompress(stock[start:ramdisk_end])
+    ramdisk = stock[start:ramdisk_end]
+    raw = gzip.decompress(ramdisk)
+    if additions is None:
+        if any(marker in raw for marker in (b".backup/.magisk", b"magiskinit", b"overlay.d/pipa-kernel-modules.rc")):
+            raise ValueError("Expected the original HyperOS ramdisk without Magisk")
+    else:
+        ramdisk = append_magisk_modules(raw, additions)
+    header = bytearray(stock[:PAGE])
+    struct.pack_into("<II", header, 8, len(kernel), len(ramdisk))
+    return bytes(header) + kernel.ljust(align(len(kernel), PAGE), b"\0") + ramdisk.ljust(align(len(ramdisk), PAGE), b"\0")
+
+
+def append_magisk_modules(raw, additions):
     original = list(cpio_entries(raw))
     names = {name for name, *_ in original}
     if not {".backup/.magisk", "overlay.d", "overlay.d/sbin"} <= names:
@@ -120,23 +132,27 @@ def repack(stock, kernel, additions):
         if written.get(name) != data:
             raise ValueError(f"Module or init entry was not written correctly: {name}")
 
-    ramdisk = gzip.compress(updated, compresslevel=5, mtime=0)
-    header = bytearray(stock[:PAGE])
-    struct.pack_into("<II", header, 8, len(kernel), len(ramdisk))
-    return bytes(header) + kernel.ljust(align(len(kernel), PAGE), b"\0") + ramdisk.ljust(align(len(ramdisk), PAGE), b"\0")
+    return gzip.compress(updated, compresslevel=5, mtime=0)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build a RAM-boot image for the Magisk-patched Xiaomi Pad 6")
+    parser = argparse.ArgumentParser(description="Build a RAM-boot image for Xiaomi Pad 6")
     parser.add_argument("stock_boot", type=Path)
     parser.add_argument("build_dir", type=Path)
     parser.add_argument("output", type=Path)
     llvm_bin = os.environ.get("LLVM_BIN")
     strip_tool = str(Path(llvm_bin) / "llvm-strip") if llvm_bin else "llvm-strip-21"
     parser.add_argument("--strip", default=strip_tool, help="path to llvm-strip")
+    parser.add_argument("--stock-ramdisk", action="store_true", help="keep the original ramdisk and use built-in drivers")
     args = parser.parse_args()
 
-    additions = module_files(args.build_dir, args.strip)
+    additions = None
+    if args.stock_ramdisk:
+        config = (args.build_dir / ".config").read_text().splitlines()
+        if any(line.startswith("CONFIG_") and line.endswith("=m") for line in config):
+            parser.error("--stock-ramdisk requires a build with no configured loadable modules")
+    else:
+        additions = module_files(args.build_dir, args.strip)
     kernel = (args.build_dir / "arch/arm64/boot/Image").read_bytes()
     image = repack(args.stock_boot.read_bytes(), kernel, additions)
     with args.output.open("xb") as output:

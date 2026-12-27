@@ -25,20 +25,34 @@ fi
 cd "$source_dir"
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
-export KBUILD_PIPA_REVISION=1
+export KBUILD_PIPA_REVISION=2
 make_args+=(PIPA_POLLY_ZSTD_NATIVE=1)
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
-scripts/config --file "$output_dir/.config" \
-    --module QCA_CLD_WLAN --set-str QCA_CLD_WLAN_PROFILE qca6390 --module EXFAT_FS
-scripts/config --file "$output_dir/.config" --disable LTO_NONE --enable LTO_CLANG --enable THINLTO
+# HyperOS must be able to boot with the original ramdisk and no module loader.
+builtin_drivers=(
+    MSM_RDBG USB_GSPCA DVB_MPQ DVB_MPQ_DEMUX LCD_CLASS_DEVICE
+    QCA_CLD_WLAN QCOM_LLCC_PERFMON EXFAT_FS RMNET_PERF RMNET_SHS SERIAL_MSM_GENI
+)
+config="$output_dir/.config"
+for driver in "${builtin_drivers[@]}"; do
+    scripts/config --file "$config" --enable "$driver"
+done
+scripts/config --file "$config" --set-str QCA_CLD_WLAN_PROFILE qca6390 \
+    --disable SERIAL_MSM_GENI_CONSOLE --disable LTO_NONE --enable LTO_CLANG --enable THINLTO
 make "${make_args[@]}" olddefconfig
+
+for driver in "${builtin_drivers[@]}"; do
+    grep -Fx "CONFIG_$driver=y" "$config"
+done
+if grep -E '^CONFIG_[A-Z0-9_]+=m$|^CONFIG_(SERIAL_CORE_CONSOLE|SERIAL_MSM_GENI_CONSOLE|SERIAL_EARLYCON|CONSOLE_POLL)=y$' "$config"; then
+    printf 'Standalone configuration unexpectedly enables a module or serial console.\n' >&2
+    exit 1
+fi
 
 grep -Fx 'CONFIG_MACH_XIAOMI_PIPA=y' "$output_dir/.config"
 grep -Fx 'CONFIG_CNSS_QCA6390=y' "$output_dir/.config"
-grep -Fx 'CONFIG_QCA_CLD_WLAN=m' "$output_dir/.config"
 grep -Fx 'CONFIG_QCA_CLD_WLAN_PROFILE="qca6390"' "$output_dir/.config"
-grep -Fx 'CONFIG_EXFAT_FS=m' "$output_dir/.config"
 grep -Fx 'CONFIG_MODVERSIONS=y' "$output_dir/.config"
 grep -Fx 'CONFIG_LTO_CLANG=y' "$output_dir/.config"
 grep -Fx 'CONFIG_THINLTO=y' "$output_dir/.config"

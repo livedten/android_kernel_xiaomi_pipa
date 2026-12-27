@@ -1,6 +1,16 @@
 # pipa
 
-Профиль сборки для Xiaomi Pad 6 формирует версию `4.19.325-pipa-r1` на базе CIP 137.
+Автономный профиль для Xiaomi Pad 6 формирует версию `4.19.325-pipa-r2` на базе CIP 137.
+
+В этом профиле Bluetooth UART и десять драйверов прежнего профиля входят в kernel `Image`. GENI-консоль отключена. Для упаковки нужен штатный `boot.img` версии 3 из HyperOS `OS2.0.16.0.UMZMIXM`.
+
+```bash
+bash pipa-build/scripts/build.sh . /path/to/clean-output
+python3 pipa-build/scripts/repack-test-boot.py /path/to/stock/boot.img \
+    /path/to/clean-output /path/to/pipa-boot-test.img --stock-ramdisk
+```
+
+Упаковка сохраняет штатный ramdisk побайтно. Неподписанный образ предназначен для будущей разовой проверки загрузки на разблокированном планшете.
 
 Исходники и сборочные скрипты для Xiaomi Pad 6 с HyperOS `OS2.0.16.0.UMZMIXM`. База — ветка `17-hyperos4` проекта `utziacre/android_kernel_xiaomi_pipa`, коммит [`667ffa9c8f822b14373aaa3ea9da8544a9119058`](https://github.com/utziacre/android_kernel_xiaomi_pipa/commit/667ffa9c8f822b14373aaa3ea9da8544a9119058). Для сравнения использовалась официальная ветка Xiaomi [`pipa-t-oss`](https://github.com/MiCode/Xiaomi_Kernel_OpenSource/tree/pipa-t-oss).
 
