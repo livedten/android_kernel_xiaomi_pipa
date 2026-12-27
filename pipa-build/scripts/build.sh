@@ -25,7 +25,8 @@ fi
 cd "$source_dir"
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
-make_args+=(LOCALVERSION=-polly-zstd-native PIPA_POLLY_ZSTD_NATIVE=1)
+export KBUILD_PIPA_REVISION=1
+make_args+=(PIPA_POLLY_ZSTD_NATIVE=1)
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
 scripts/config --file "$output_dir/.config" \
@@ -57,4 +58,6 @@ if grep -Eq '^CONFIG_KSU=[ym]$' "$output_dir/.config"; then
     exit 1
 fi
 
+kernel_version=$(make -s --no-print-directory "${make_args[@]}" kernelversion)
 make -j"${JOBS:-$(nproc)}" "${make_args[@]}" Image modules
+grep -Fx "$kernel_version-pipa-r$KBUILD_PIPA_REVISION" "$output_dir/include/config/kernel.release"

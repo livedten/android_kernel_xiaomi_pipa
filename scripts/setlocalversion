@@ -191,6 +191,15 @@ else
 	exit 1
 fi
 
+# Keep the pipa release name independent of CIP and source checkout metadata.
+if test -n "${KBUILD_PIPA_REVISION}"; then
+	case "$KBUILD_PIPA_REVISION" in
+		*[!0-9]*) echo "Invalid pipa release revision" >&2; exit 1 ;;
+	esac
+	printf '%s\n' "-pipa-r$KBUILD_PIPA_REVISION"
+	exit
+fi
+
 # localversion* files in the build and source directory
 res="$(collect_files localversion*)"
 if test ! "$srctree" -ef .; then

@@ -644,10 +644,10 @@ ssize_t zcomp_available_show(const char *comp, char *buf)
 	}
 
 	/*
-	 * Out-of-tree module known to crypto api or a missing
-	 * entry in `backends'.
+	 * The selected compressor can be a native backend or a Crypto API
+	 * implementation that is absent from the static list.
 	 */
-	if (!known_algorithm && crypto_has_comp(comp, 0, 0) == 1)
+	if (!known_algorithm && zcomp_available_algorithm(comp))
 		sz += scnprintf(buf + sz, PAGE_SIZE - sz - 2,
 				"[%s] ", comp);
 
