@@ -11,7 +11,7 @@
 База сравнения — глобальная HyperOS `OS2.0.16.0.UMZMIXM` на Android 14 со штатным ядром `4.19.157-perf-g240e1d0a5f52`.
 
 - **Linux 4.19.325-cip137 / st21.** Обновлена база ядра и перенесены патчи сопровождения CIP для Linux 4.19.
-- **Сборка Clang и LLD 18.** Внесены исправления совместимости ARM64. Повседневная конфигурация собирается без LTO.
+- **Clang/LLD 21.1.8 и ThinLTO.** Ядро и модули собираются с ThinLTO. Polly оптимизирует `ZSTD_compressStream_generic` в отдельном нативном ARM64-объекте. KASLR и RELR включены.
 - **UFS WriteBooster.** Драйвер проверяет, что накопитель поддерживает функцию и имеет выделенный общий буфер. На Pad 6 буфер включается при загрузке, а сброс буфера в Hibern8 остаётся активным.
 - **Multi-Gen LRU.** MGLRU включён при загрузке. ZRAM использует LZ4, параметр `min_ttl_ms` оставлен равным нулю.
 - **Энергоэффективность.** TEO выбирает состояния простоя процессора. Режим энергоэффективных рабочих очередей включён по умолчанию.
@@ -22,6 +22,10 @@
 
 Binder в базовых исходниках уже содержит все 11 обработчиков ioctl из [Android 13 на Linux 5.10](https://android.googlesource.com/kernel/common/+/a06fcf7c2c720f89d006f2679adec058833bc4db/drivers/android/) и дополнительно поддерживает `BINDER_GET_EXTENDED_ERROR`.
 
+## 📦 Готовая сборка
+
+В выпуске есть `Image`, десять модулей, `Module.symvers`, итоговая `.config`, упаковщик boot v3 и SHA-256 архива. Для упаковки нужен собственный исходный `boot.img` этой прошивки, уже пропатченный Magisk. Пошаговая инструкция находится в архиве. [Скачать выпуск Clang 21](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/pipa-cip137-clang21-r1)
+
 ## Ветки
 
 - [CIP 137 / st21](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/pipa-hyperos2-cip137) — актуальная версия для Pad 6.
@@ -29,52 +33,36 @@ Binder в базовых исходниках уже содержит все 11 
 
 ## Сборка
 
-Команды рассчитаны на Ubuntu 24.04 или Ubuntu 24.04 в WSL 2. Храните дерево ядра и каталог сборки в файловой системе Linux.
+Команды рассчитаны на Ubuntu 24.04 или WSL 2. Установите Clang, LLD и утилиты LLVM версии 21 из [репозитория LLVM](https://apt.llvm.org/) и зависимости сборки:
 
 ```bash
-sudo apt update
-sudo apt install git build-essential clang-18 llvm-18 lld-18 \
+sudo apt install git build-essential clang-21 llvm-21 lld-21 \
   binutils-aarch64-linux-gnu bc bison flex cpio kmod python3 \
   libssl-dev libelf-dev rsync device-tree-compiler
+bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-clang21-r1"
 ```
 
-Запускайте сборку из корня ветки `pipa-hyperos2-cip137`:
-
-```bash
-bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-4.19.325-cip137"
-```
+Скрипт выбирает `/usr/lib/llvm-21/bin`. Для отдельной установки передайте её каталог `bin` через `LLVM_BIN`. Сборка включает `Image`, `Module.symvers` и десять модулей.
 
 [Патч адаптации Pad 6 до обновления CIP](pipa-build/patches/pipa-4.19.325.patch) доступен для переноса в отдельное дерево.
 
-Результат включает `arch/arm64/boot/Image`, `Module.symvers` и десять модулей. Скрипт использует конфигурацию `pipa_stock_defconfig` и собирает ядро без KernelSU.
-
-### Экспериментальные ThinLTO и Polly
-
-```bash
-PIPA_THINLTO=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-thinlto"
-PIPA_POLLY=1 bash pipa-build/scripts/build.sh "$PWD" "$HOME/build/pipa-cip137-polly"
-```
-
-Сборки с ThinLTO прошли линковку и проверку CRC десяти модулей. После разовой загрузки планшет не появился в ADB ни со штатными параметрами ThinLTO, ни с `--lto-O1`. Вариант с Polly проверен сборкой.
+Свежая пересборка по тому же профилю завершилась, но её образ не дошёл до ADB при разовой проверке. Для установки используйте проверенное ядро и модули из Release. Polly применяется при компиляции одной функции сжатия Zstandard. Глобальный запуск Polly в LLD не прошёл загрузочные тесты. ZRAM использует LZ4. В `/proc/config.gz` это дерево публикует исходный `pipa_stock_defconfig`, итоговая конфигурация Clang/ThinLTO находится в `.config` релизного архива.
 
 ## Разовая загрузка
 
-Для сборки тестового образа нужен собственный дамп активного boot-раздела с заголовком v3 и ramdisk, уже пропатченным Magisk. Скрипт переносит ramdisk из этого файла, добавляет автозагрузку собранных модулей через существующий контекст Magisk и проверяет версии символов модулей. Он создаёт новый файл на ПК.
+Для сборки тестового образа нужен собственный исходный boot v3 этой прошивки с ramdisk, уже пропатченным Magisk. Скрипт переносит ramdisk из этого файла, добавляет автозагрузку собранных модулей через существующий контекст Magisk и проверяет версии символов модулей. Он создаёт новый файл на ПК.
 
 ```bash
 python3 pipa-build/scripts/repack-test-boot.py /path/to/your/boot.img \
-  "$HOME/build/pipa-4.19.325-cip137" "$HOME/build/pipa-4.19.325-cip137-test.img"
+  "$HOME/build/pipa-cip137-clang21-r1" "$HOME/build/pipa-cip137-clang21-r1-test.img"
 ```
 
 На разблокированном `pipa` тест проводился через `fastboot boot` из RAM. Перед тестом сохраните исходный boot-раздел. Обычная перезагрузка после такого теста вернёт ядро, записанное в активном слоте.
 
-## Результаты проверки
+## ✅ Результаты проверки
 
-- На HyperOS `OS2.0.16.0.UMZMIXM` сборка `4.19.325-cip137-rt140-st21-perf-g43dfc69144e6` проверена разовой загрузкой и после записи в `boot_a`. Android завершил загрузку, Magisk предоставил root, SELinux остался в режиме Enforcing. SHA-256 считанного образа из `boot_a` совпал с хешем файла на ПК.
+- На HyperOS `OS2.0.16.0.UMZMIXM` проверена сборка `4.19.325-cip137-rt140-st21-perf-polly-zstd-native-g3dd24126cab6`. Этот образ дважды загрузился через `fastboot boot`. Подтверждены Clang/LLD 21.1.8, Magisk root и SELinux Enforcing. В Release опубликован пакет именно этой проверенной сборки с исходным коммитом `3dd24126c`.
 - Загружены десять модулей. Wi-Fi подключился, USB-зарядка была активна. Android обнаружил четыре камеры, звуковую карту и стилус.
-- Подтверждены WriteBooster, MGLRU (`0x0003`), TEO, энергоэффективные очереди и CUBIC с доступным BBR. В отдельной проверке WriteBooster остался включён после записи 64 МиБ.
-- При разовой загрузке аппаратный декодер `OMX.qcom.video.decoder.avc` декодировал 120 кадров H.264. Сообщение об открытии видеосессии в журнале не появилось.
-
-Расход батареи и частоту перезапуска приложений при нехватке памяти пока не измеряли.
+- Подтверждены WriteBooster, MGLRU (`0x0003`), TEO, энергоэффективные очереди и CUBIC с доступным BBR.
 
 Правки ядра распространяются на условиях GPL-2.0. Лицензия исходного дерева указана в [COPYING](COPYING). Свой `boot.img` и файлы штатной прошивки храните локально.
