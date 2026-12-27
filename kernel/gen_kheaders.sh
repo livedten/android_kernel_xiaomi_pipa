@@ -38,7 +38,8 @@ obj_files_md5="$(find $dir_list -name "*.h"			   |
 		grep -v "include/generated/autoconf.h"		   |
 		xargs ls -l | md5sum | cut -d ' ' -f1)"
 # Any changes to this script will also cause a rebuild of the archive.
-this_file_md5="$(ls -l $sfile | md5sum | cut -d ' ' -f1)"
+this_file_md5="$({ ls -l "$sfile"; printf '%s\n' "${SOURCE_DATE_EPOCH:-}"; } |
+	md5sum | cut -d ' ' -f1)"
 if [ -f $tarfile ]; then tarfile_md5="$(md5sum $tarfile | cut -d ' ' -f1)"; fi
 if [ -f kernel/kheaders.md5 ] &&
 	[ "$(cat kernel/kheaders.md5|head -1)" == "$src_files_md5" ] &&
@@ -71,7 +72,13 @@ done | cpio --quiet -pd $cpio_dir >/dev/null 2>&1
 find $cpio_dir -type f -print0 |
 	xargs -0 -P8 -n1 perl -pi -e 'BEGIN {undef $/;}; s/\/\*((?!SPDX).)*?\*\///smg;'
 
-tar -Jcf $tarfile -C $cpio_dir/ . > /dev/null
+if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
+	LC_ALL=C tar --sort=name --format=gnu --mtime="@${SOURCE_DATE_EPOCH}" \
+		--owner=0 --group=0 --numeric-owner --mode='a=rX,u+w' \
+		-Jcf "$tarfile" -C "$cpio_dir" .
+else
+	tar -Jcf "$tarfile" -C "$cpio_dir" .
+fi
 
 echo "$src_files_md5" >  kernel/kheaders.md5
 echo "$obj_files_md5" >> kernel/kheaders.md5
