@@ -9,7 +9,13 @@ fi
 
 source_dir=$(realpath "$1")
 output_dir=$(realpath -m "$2")
-export PATH="${LLVM_BIN:-/usr/lib/llvm-18/bin}:$PATH"
+export PATH="${LLVM_BIN:-/usr/lib/llvm-21/bin}:$PATH"
+
+if ! clang --version | grep -q '^.*clang version 21\.' ||
+   ! ld.lld --version | grep -q '^.*LLD 21\.'; then
+    printf 'Clang and LLD 21 are required. Set LLVM_BIN to their bin directory.\n' >&2
+    exit 2
+fi
 
 if [[ -e "$output_dir/.config" ]]; then
     printf 'Use a new output directory to avoid replacing an existing configuration: %s\n' "$output_dir" >&2
@@ -19,25 +25,12 @@ fi
 cd "$source_dir"
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
-thinlto="${PIPA_THINLTO:-0}"
-local_version=
-if [[ "${PIPA_POLLY:-0}" == 1 ]]; then
-    thinlto=1
-    local_version=-polly
-    make_args+=(PIPA_POLLY=1)
-elif [[ "$thinlto" == 1 ]]; then
-    local_version=-thinlto
-fi
-if [[ -n "$local_version" ]]; then
-    make_args+=(LOCALVERSION="$local_version")
-fi
+make_args+=(LOCALVERSION=-polly-zstd-native PIPA_POLLY_ZSTD_NATIVE=1)
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
 scripts/config --file "$output_dir/.config" \
     --module QCA_CLD_WLAN --set-str QCA_CLD_WLAN_PROFILE qca6390 --module EXFAT_FS
-if [[ "$thinlto" == 1 ]]; then
-    scripts/config --file "$output_dir/.config" --disable LTO_NONE --enable LTO_CLANG --enable THINLTO
-fi
+scripts/config --file "$output_dir/.config" --disable LTO_NONE --enable LTO_CLANG --enable THINLTO
 make "${make_args[@]}" olddefconfig
 
 grep -Fx 'CONFIG_MACH_XIAOMI_PIPA=y' "$output_dir/.config"
@@ -46,12 +39,11 @@ grep -Fx 'CONFIG_QCA_CLD_WLAN=m' "$output_dir/.config"
 grep -Fx 'CONFIG_QCA_CLD_WLAN_PROFILE="qca6390"' "$output_dir/.config"
 grep -Fx 'CONFIG_EXFAT_FS=m' "$output_dir/.config"
 grep -Fx 'CONFIG_MODVERSIONS=y' "$output_dir/.config"
-if [[ "$thinlto" == 1 ]]; then
-    grep -Fx 'CONFIG_LTO_CLANG=y' "$output_dir/.config"
-    grep -Fx 'CONFIG_THINLTO=y' "$output_dir/.config"
-else
-    grep -Fx 'CONFIG_LTO_NONE=y' "$output_dir/.config"
-fi
+grep -Fx 'CONFIG_LTO_CLANG=y' "$output_dir/.config"
+grep -Fx 'CONFIG_THINLTO=y' "$output_dir/.config"
+grep -Fx 'CONFIG_RANDOMIZE_BASE=y' "$output_dir/.config"
+grep -Fx 'CONFIG_RELR=y' "$output_dir/.config"
+grep -Fx 'CONFIG_LD_IS_LLD=y' "$output_dir/.config"
 grep -Fx 'CONFIG_SCSI_UFS_PIPA_WRITEBOOSTER=y' "$output_dir/.config"
 grep -Fx 'CONFIG_LRU_GEN=y' "$output_dir/.config"
 grep -Fx 'CONFIG_LRU_GEN_ENABLED=y' "$output_dir/.config"
