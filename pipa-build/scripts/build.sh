@@ -23,10 +23,26 @@ if [[ -e "$output_dir/.config" ]]; then
 fi
 
 cd "$source_dir"
+export LC_ALL=C
+source_epoch=${SOURCE_DATE_EPOCH:-$(git show -s --format=%ct HEAD)}
+if [[ ! "$source_epoch" =~ ^[0-9]+$ ]]; then
+    printf 'SOURCE_DATE_EPOCH must be a non-negative Unix timestamp.\n' >&2
+    exit 2
+fi
+export SOURCE_DATE_EPOCH="$source_epoch"
+export KBUILD_BUILD_TIMESTAMP="${KBUILD_BUILD_TIMESTAMP:-$(date -u -d "@$source_epoch" '+%a %b %e %T UTC %Y')}"
+export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-pipa}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-pipa}"
+export KBUILD_BUILD_VERSION="${KBUILD_BUILD_VERSION:-1}"
+
+debug_paths="-fdebug-compilation-dir=. -fdebug-prefix-map=$output_dir=/build/pipa"
+export KCFLAGS="${KCFLAGS:+$KCFLAGS }$debug_paths"
+export KAFLAGS="${KAFLAGS:+$KAFLAGS }$debug_paths"
+
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
 export KBUILD_PIPA_REVISION=2
-make_args+=(PIPA_POLLY_ZSTD_NATIVE=1)
+make_args+=(PIPA_POLLY_ZSTD_NATIVE=1 "CC_COMPAT=clang --target=arm-linux-gnueabi $debug_paths")
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
 # HyperOS must be able to boot with the original ramdisk and no module loader.
