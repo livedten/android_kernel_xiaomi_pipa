@@ -26,9 +26,11 @@ DTB_LIST := $(addsuffix .dtb,$(DTB_NAMES))
 else
 DTB_LIST := $(dtb-y)
 endif
+# Plain Image builds can run before the output DTS directory exists.
+ifneq ($(wildcard $(obj)/dts/),)
 DTB_OBJS := $(shell find $(obj)/dts/ -name \*.dtb)
-
 DTBO_OBJS := $(shell find $(obj)/dts/ -name \*.dtbo)
+endif
 
 # Add RTIC DTB to the DTB list if RTIC MPGen is enabled
 # Note, we keep this for compatibility with
