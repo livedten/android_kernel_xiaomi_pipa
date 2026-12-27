@@ -41,7 +41,7 @@ export KAFLAGS="${KAFLAGS:+$KAFLAGS }$debug_paths"
 
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
-export KBUILD_PIPA_REVISION=3
+export KBUILD_PIPA_REVISION=4
 make_args+=(PIPA_POLLY_ZSTD_NATIVE=1 "CC_COMPAT=clang --target=arm-linux-gnueabi $debug_paths")
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
@@ -83,6 +83,7 @@ grep -Fx 'CONFIG_CPU_IDLE_GOV_TEO=y' "$output_dir/.config"
 grep -Fx 'CONFIG_TCP_CONG_BBR=y' "$output_dir/.config"
 grep -Fx 'CONFIG_DEFAULT_TCP_CONG="cubic"' "$output_dir/.config"
 grep -Fx 'CONFIG_NET_SCH_FQ=y' "$output_dir/.config"
+grep -Fx 'CONFIG_USB_UAS=y' "$output_dir/.config"
 if grep -Eq '^CONFIG_KSU=[ym]$' "$output_dir/.config"; then
     printf 'The build configuration unexpectedly enabled KernelSU.\n' >&2
     exit 1

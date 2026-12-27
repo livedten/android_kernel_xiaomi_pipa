@@ -4,10 +4,10 @@ This procedure applies to an already unlocked Xiaomi Pad 6 running Global HyperO
 
 ```bash
 python3 pipa-build/scripts/repack-test-boot.py /path/to/stock/boot.img \
-  "$HOME/build/pipa-r3" pipa-4.19.325-r3-boot.img --stock-ramdisk
+  "$HOME/build/pipa-r4" pipa-4.19.325-r4-boot.img --stock-ramdisk
 adb reboot bootloader
 fastboot devices
-fastboot boot pipa-4.19.325-r3-boot.img
+fastboot boot pipa-4.19.325-r4-boot.img
 ```
 
 Check Android startup, the kernel release and the device functions you rely on. A temporary boot leaves the installed boot partition intact. Reboot to return to the installed kernel. If Android does not start and the device is unresponsive, use the hardware power button to restart it.

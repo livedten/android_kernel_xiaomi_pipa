@@ -1910,11 +1910,6 @@ static int __set_cpus_allowed_ptr(struct task_struct *p,
 	int ret = 0;
 	cpumask_t allowed_mask;
 
-	/* Don't allow perf-critical threads to have non-perf affinities */
-	if ((p->flags & PF_PERF_CRITICAL) && new_mask != cpu_lp_mask &&
-	    new_mask != cpu_perf_mask && new_mask != cpu_prime_mask)
-		return -EINVAL;
-
 	rq = task_rq_lock(p, &rf);
 	update_rq_clock(rq);
 
@@ -1931,6 +1926,17 @@ static int __set_cpus_allowed_ptr(struct task_struct *p,
 	 */
 	if (check && (p->flags & PF_NO_SETAFFINITY)) {
 		ret = -EINVAL;
+		goto out;
+	}
+
+	/*
+	 * Keep the perf-critical affinity policy, but allow internal callers
+	 * such as cpuset to reapply an unchanged mask.
+	 */
+	if ((p->flags & PF_PERF_CRITICAL) && new_mask != cpu_lp_mask &&
+	    new_mask != cpu_perf_mask && new_mask != cpu_prime_mask) {
+		if (check || !cpumask_equal(&p->cpus_mask, new_mask))
+			ret = -EINVAL;
 		goto out;
 	}
 

@@ -1,8 +1,11 @@
 # pipa — Xiaomi Pad 6 kernel
 
-pipa targets the Xiaomi Pad 6 (pipa) running Global HyperOS OS2.0.16.0.UMZMIXM (Android 14). The r3 kernel release is **4.19.325-pipa-r3**, based on Linux 4.19.325 and CIP 137.
+pipa targets the Xiaomi Pad 6 (pipa) running Global HyperOS OS2.0.16.0.UMZMIXM (Android 14). The current kernel release is **4.19.325-pipa-r4**, based on Linux 4.19.325 and CIP 137.
 
 ## Highlights
+
+- r4 adds built-in USB Attached SCSI for compatible USB–SATA and USB–NVMe enclosures.
+- r4 lets cpuset reapply an unchanged CPU mask to a performance-critical task, addressing the SurfaceFlinger warning seen at startup. The policy still restricts changes to the task's CPU mask.
 
 - Qualcomm GENI UART, Wi-Fi QCA6390, exFAT, rmnet and the other drivers previously loaded through Magisk are built into the kernel. Bluetooth uses the original HyperOS service.
 - Clang and LLD 21.1.8 build the kernel with ThinLTO. Polly is scoped to one Zstandard compression function. KASLR and RELR remain enabled.
@@ -11,7 +14,7 @@ pipa targets the Xiaomi Pad 6 (pipa) running Global HyperOS OS2.0.16.0.UMZMIXM (
 
 ## Branches and images
 
-- The default branch, `pipa-hyperos2-cip137`, tracks the current standalone kernel. [Released r3 source](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/v4.19.325-r3)
+- The default branch, `pipa-hyperos2-cip137`, tracks the current standalone kernel. [r4 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r4) · [r3 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r3)
 - [Standalone r2 source](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/a51018d28c6bf8fc0f45b5814e4dddd11775fd47)
 - [Historical CIP 136 branch](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/pipa-hyperos2-4.19.325)
 - The standalone image combines the built kernel with the original HyperOS ramdisk. An installation with Magisk may use the same kernel for optional root.
@@ -22,9 +25,11 @@ Use Ubuntu 24.04 or WSL 2, Clang and LLD 21.1.8, LLVM utilities, the AArch64 GNU
 
 ## Verification and limitations
 
-Two independent clean output directories on the same host produced identical Image, vmlinux, configuration, symbol maps, built-in driver list and packaged boot image. The configuration, exported-symbol CRC file and built-in driver list also match the tested standalone r2 reference.
+A clean r4 build linked the UAS driver. The project owner confirmed that r4 boots and works on the tablet. No result from a dedicated UAS enclosure test has been recorded.
 
-On the test tablet, Android finished booting r3 with SELinux Enforcing. ADB showed Bluetooth ON with no recorded crashes at the time of inspection, a Wi-Fi connection on 5280 MHz, four camera devices and an empty loaded-module list. Camera capture, long-duration battery and thermal behaviour, and a complete peripheral regression run were not independently verified. The boot-time cpuset warning observed on r2 remains an open item.
+For r3, two independent clean output directories on the same host produced identical Image, vmlinux, configuration, symbol maps, built-in driver list and packaged boot image. The configuration, exported-symbol CRC file and built-in driver list also match the tested standalone r2 reference.
+
+On the test tablet, Android finished booting r3 with SELinux Enforcing. ADB showed Bluetooth ON with no recorded crashes at the time of inspection, a Wi-Fi connection on 5280 MHz, four camera devices and an empty loaded-module list. Camera capture, long-duration battery and thermal behaviour, and a complete peripheral regression run were not independently verified. The boot-time cpuset warning was also observed on r3.
 
 ## Credits and license
 
