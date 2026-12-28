@@ -4248,15 +4248,15 @@ int cnss_pci_force_fw_assert_hdlr(struct cnss_pci_data *pci_priv)
 		return -EINVAL;
 
 	cnss_auto_resume(&pci_priv->pci_dev->dev);
-	/* If link is still down here, directly trigger link down recovery */
-	ret = cnss_pci_check_link_status(pci_priv);
-	if (ret) {
-		cnss_pci_link_down(&pci_priv->pci_dev->dev);
-		return 0;
-	}
+	if (cnss_pci_check_link_status(pci_priv))
+		goto recover_link;
 
 	cnss_pci_dump_misc_reg(pci_priv);
 	cnss_pci_dump_shadow_reg(pci_priv);
+
+	/* The link can go down while reading the diagnostic registers. */
+	if (cnss_pci_check_link_status(pci_priv))
+		goto recover_link;
 
 	ret = cnss_pci_set_mhi_state(pci_priv, CNSS_MHI_TRIGGER_RDDM);
 	if (ret) {
@@ -4277,6 +4277,10 @@ int cnss_pci_force_fw_assert_hdlr(struct cnss_pci_data *pci_priv)
 			  jiffies + msecs_to_jiffies(DEV_RDDM_TIMEOUT));
 	}
 
+	return 0;
+
+recover_link:
+	cnss_pci_link_down(&pci_priv->pci_dev->dev);
 	return 0;
 }
 
