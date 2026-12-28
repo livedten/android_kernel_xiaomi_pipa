@@ -17,7 +17,7 @@ pipa targets the Xiaomi Pad 6 (pipa) running Global HyperOS OS2.0.16.0.UMZMIXM (
 
 ## Branches and images
 
-- The default branch, `pipa-hyperos2-cip137`, tracks the current standalone kernel. [r7 source](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/v4.19.325-r7) / [r6 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r6) / [r5 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r5) / [r4 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r4) · [r3 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r3)
+- The default branch, `pipa-hyperos2-cip137`, tracks the current standalone kernel. [r7 release](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/v4.19.325-r7) / [r6 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r6) / [r5 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r5) / [r4 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r4) · [r3 release](https://github.com/livedten/android_kernel_xiaomi_pipa/releases/tag/v4.19.325-r3)
 - [Standalone r2 source](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/a51018d28c6bf8fc0f45b5814e4dddd11775fd47)
 - [Historical CIP 136 branch](https://github.com/livedten/android_kernel_xiaomi_pipa/tree/pipa-hyperos2-4.19.325)
 - The standalone image combines the built kernel with the original HyperOS ramdisk. An installation with Magisk may use the same kernel for optional root.
