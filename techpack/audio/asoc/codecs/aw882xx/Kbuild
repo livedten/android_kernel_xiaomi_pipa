@@ -96,8 +96,12 @@ CDEFINES +=	-DANI_LITTLE_BYTE_ENDIAN \
 		-DPTT_SOCK_SVC_ENABLE \
 		-Wall\
 		-Werror\
-		-D__linux__ \
-		-DDEBUG
+		-D__linux__
+
+# Keep periodic amplifier diagnostics opt-in for the pipa kernel.
+ifneq ($(KERNEL_BUILD):$(CONFIG_MACH_XIAOMI_PIPA),1:y)
+CDEFINES += -DDEBUG
+endif
 
 KBUILD_CPPFLAGS += $(CDEFINES)
 

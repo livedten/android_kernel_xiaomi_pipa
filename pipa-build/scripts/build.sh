@@ -41,7 +41,7 @@ export KAFLAGS="${KAFLAGS:+$KAFLAGS }$debug_paths"
 
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
-export KBUILD_PIPA_REVISION=4
+export KBUILD_PIPA_REVISION=5
 make_args+=(PIPA_POLLY_ZSTD_NATIVE=1 "CC_COMPAT=clang --target=arm-linux-gnueabi $debug_paths")
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
