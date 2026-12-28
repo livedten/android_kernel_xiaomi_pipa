@@ -2184,9 +2184,10 @@ restore_flag:
 	return err;
 }
 
-static void f2fs_enable_checkpoint(struct f2fs_sb_info *sbi)
+static int f2fs_enable_checkpoint(struct f2fs_sb_info *sbi)
 {
 	int retry = DEFAULT_RETRY_IO_COUNT;
+	int err;
 
 	/* we should flush all the data to keep data consistency */
 	do {
@@ -2204,10 +2205,13 @@ static void f2fs_enable_checkpoint(struct f2fs_sb_info *sbi)
 	set_sbi_flag(sbi, SBI_IS_DIRTY);
 	f2fs_up_write(&sbi->gc_lock);
 
-	f2fs_sync_fs(sbi->sb, 1);
+	err = f2fs_sync_fs(sbi->sb, 1);
 
 	/* Let's ensure there's no pending checkpoint anymore */
 	f2fs_flush_ckpt_thread(sbi);
+	if (err)
+		f2fs_err(sbi, "%s sync_fs failed, err: %d", __func__, err);
+	return err;
 }
 
 static int f2fs_remount(struct super_block *sb, int *flags, char *data)
@@ -2426,7 +2430,9 @@ static int f2fs_remount(struct super_block *sb, int *flags, char *data)
 			if (err)
 				goto restore_discard;
 		} else {
-			f2fs_enable_checkpoint(sbi);
+			err = f2fs_enable_checkpoint(sbi);
+			if (err)
+				goto restore_discard;
 		}
 	}
 
@@ -4470,7 +4476,9 @@ reset_checkpoint:
 		if (err)
 			goto sync_free_meta;
 	} else if (is_set_ckpt_flags(sbi, CP_DISABLED_FLAG)) {
-		f2fs_enable_checkpoint(sbi);
+		err = f2fs_enable_checkpoint(sbi);
+		if (err)
+			goto sync_free_meta;
 	}
 
 	/*
