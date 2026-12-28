@@ -84,6 +84,9 @@ grep -Fx 'CONFIG_TCP_CONG_BBR=y' "$output_dir/.config"
 grep -Fx 'CONFIG_DEFAULT_TCP_CONG="cubic"' "$output_dir/.config"
 grep -Fx 'CONFIG_NET_SCH_FQ=y' "$output_dir/.config"
 grep -Fx 'CONFIG_USB_UAS=y' "$output_dir/.config"
+for driver in USB_SERIAL USB_SERIAL_CH341 USB_SERIAL_CP210X USB_SERIAL_FTDI_SIO; do
+    grep -Fx "CONFIG_$driver=y" "$config"
+done
 if grep -Eq '^CONFIG_KSU=[ym]$' "$output_dir/.config"; then
     printf 'The build configuration unexpectedly enabled KernelSU.\n' >&2
     exit 1
