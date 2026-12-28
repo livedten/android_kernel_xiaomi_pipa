@@ -41,7 +41,7 @@ export KAFLAGS="${KAFLAGS:+$KAFLAGS }$debug_paths"
 
 mkdir -p "$output_dir"
 make_args=(O="$output_dir" ARCH=arm64 LLVM=1 CROSS_COMPILE=aarch64-linux-gnu-)
-export KBUILD_PIPA_REVISION=6
+export KBUILD_PIPA_REVISION=7
 make_args+=(PIPA_POLLY_ZSTD_NATIVE=1 "CC_COMPAT=clang --target=arm-linux-gnueabi $debug_paths")
 
 make "${make_args[@]}" vendor/pipa_stock_defconfig
@@ -83,6 +83,8 @@ grep -Fx 'CONFIG_CPU_IDLE_GOV_TEO=y' "$output_dir/.config"
 grep -Fx 'CONFIG_TCP_CONG_BBR=y' "$output_dir/.config"
 grep -Fx 'CONFIG_DEFAULT_TCP_CONG="cubic"' "$output_dir/.config"
 grep -Fx 'CONFIG_NET_SCH_FQ=y' "$output_dir/.config"
+grep -Fx 'CONFIG_NETFILTER_XT_TARGET_HL=y' "$config"
+grep -Fx 'CONFIG_IP_NF_TARGET_TTL=y' "$config"
 grep -Fx 'CONFIG_USB_UAS=y' "$output_dir/.config"
 for driver in USB_SERIAL USB_SERIAL_CH341 USB_SERIAL_CP210X USB_SERIAL_FTDI_SIO; do
     grep -Fx "CONFIG_$driver=y" "$config"
